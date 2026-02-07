@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+supabase
+openai
+groq
+pandas
+numpy
+python-dotenv
+pydantic-settings
+requests
