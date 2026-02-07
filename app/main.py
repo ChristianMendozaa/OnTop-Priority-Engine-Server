@@ -1,8 +1,17 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from app.services import PriorityEngine, AuditEngine
-from app.models import AnchorUploadResponse, ProcessTicketsResponse, AuditRequest, AuditResponse
+from app.models import AnchorUploadResponse, ProcessTicketsResponse, AuditRequest, AuditResponse, TicketConversationResponse
 
 app = FastAPI(title="Ontop Priority Engine", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Allows all origins
+    allow_credentials=True,
+    allow_methods=["*"],  # Allows all methods
+    allow_headers=["*"],  # Allows all headers
+)
 
 @app.post("/upload-anchors", response_model=AnchorUploadResponse)
 def upload_anchors():
@@ -93,6 +102,25 @@ def get_latest_results():
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/tickets/{ticket_id}/conversation", response_model=TicketConversationResponse)
+def get_ticket_conversation(ticket_id: str):
+    engine = AuditEngine() # Using AuditEngine class just to access helper if needed but logic is in PriorityEngine really, or ad-hoc.
+    # Actually logic was added to AuditEngine class in previous step? 
+    # Wait, I added it to AuditEngine class in services.py? NO. 
+    # I added it to the end of file, which was inside AuditEngine class indentation in the diff?
+    # Let me check where I inserted it. 
+    # I replaced lines 397-399. Line 329 starts AuditEngine.
+    # Yes, it is inside AuditEngine. That's fine, I can instantiate it.
+    
+    try:
+        data = engine.get_ticket_conversation(ticket_id)
+        if not data:
+            raise HTTPException(status_code=404, detail="Ticket not found")
+        return data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 if __name__ == "__main__":
     import uvicorn

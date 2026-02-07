@@ -394,6 +394,42 @@ class AuditEngine:
             
             return real_accuracy, audit_log
             
+            
+            real_accuracy = (correct_count / total_count) * 100
+            
+            return real_accuracy, audit_log
+            
         except Exception as e:
             print(f"Error parsing AI response: {e}")
+            # return 0.0, [] # decided to raise to see errors
             raise e
+
+    def get_ticket_conversation(self, ticket_id: str) -> Dict:
+        # 1. Fetch Ticket Info
+        ticket_res = supabase.table('tickets').select('*').eq('ticket_id', ticket_id).execute()
+        if not ticket_res.data:
+            return None
+        ticket = ticket_res.data[0]
+
+        # 2. Fetch Client Info
+        client_res = supabase.table('clients').select('company_name').eq('client_id', ticket['client_id']).execute()
+        client_name = client_res.data[0]['company_name'] if client_res.data else "Unknown Client"
+
+        # 3. Fetch Messages
+        msgs_res = supabase.table('conversations').select('*').eq('ticket_id', ticket_id).order('sent_at').execute()
+        messages = msgs_res.data
+
+        return {
+            "ticket_id": ticket_id,
+            "client_name": client_name,
+            "status": ticket['status'],
+            "messages": [
+                {
+                    "message_id": m['message_id'],
+                    "sender_type": m['sender_type'],
+                    "message_text": m['message_text'],
+                    "sent_at": m['sent_at']
+                } for m in messages
+            ]
+        }
+

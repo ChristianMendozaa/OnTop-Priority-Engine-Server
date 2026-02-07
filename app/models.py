@@ -23,10 +23,17 @@ class ProcessTicketsResponse(BaseModel):
     audit_accuracy: Optional[float] = None
     audit_log: Optional[List[AuditEntry]] = None
 
-class AuditEntry(BaseModel):
+class ConversationMessage(BaseModel):
+    message_id: str
+    sender_type: str  # 'customer' or 'agent'
+    message_text: str
+    sent_at: str
+
+class TicketConversationResponse(BaseModel):
     ticket_id: str
-    verdict: str  # "CORRECT" or "WRONG"
-    reason: str
+    client_name: str
+    status: str
+    messages: List[ConversationMessage]
 
 class AuditResponse(BaseModel):
     accuracy_score: float
