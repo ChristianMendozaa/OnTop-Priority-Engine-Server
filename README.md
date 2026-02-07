@@ -13,7 +13,7 @@ This is a FastAPI-based server designed to process support tickets and identify 
 
 The engine uses a weighted scoring system to prioritize tickets. The final score is a sum of four components:
 
-### 1. Financial Score (Max ~30 points)
+### 1. Financial Score
 Calculated based on the client's Monthly Recurring Revenue (MRR) and account tier.
 - **Formula**: `log10(MRR + 1) * 5 * TierMultiplier`
 - **Tier Multiplier**: 1.5x for 'Enterprise', 1.0x for others.
